@@ -1,0 +1,84 @@
+{
+  "FastSAM": {
+    "weights": "models/FastSAM/weights/FastSAM-s.pt",
+    "sha256": "e9034d7478a8e9d1bfb57b51592e521a253287c7cdcf79258f61ea6d68584a0d",
+    "taps": [
+      1,
+      15,
+      18,
+      21
+    ],
+    "indices": "zero-based",
+    "frozen": true
+  },
+  "stages": [
+    48,
+    96,
+    128,
+    192
+  ],
+  "Mamba": {
+    "order": "row-major, forward",
+    "width": 192,
+    "state": 10,
+    "conv": 3,
+    "expand": 1,
+    "rank": 12,
+    "initial_scale": 0.1
+  },
+  "original_objective": "0.5*(DiceBCE(view0)+DiceBCE(view1))+0.5*MSE(view0,inv(view1))",
+  "rotation": [
+    -45,
+    45
+  ],
+  "corner_mask": false,
+  "threshold": "p > 0.5",
+  "FOV_mask": false,
+  "controls": {
+    "source": "STARE",
+    "adapt": "DRIVE train",
+    "evaluate": "DRIVE val",
+    "seeds": [
+      17,
+      29,
+      43
+    ],
+    "batch": 2,
+    "crop": 96,
+    "steps": 32,
+    "lr": 5e-05,
+    "new_lr": 0.001,
+    "weight_decay": 0.05,
+    "freeze_BN_statistics": true
+  },
+  "bootstrap": {
+    "seed": 20261213,
+    "draws": 10000,
+    "cluster": "CHASE_DB1 child, image elsewhere"
+  },
+  "full_training": {
+    "seeds": [
+      17,
+      29,
+      43
+    ],
+    "datasets": [
+      "CHASE_DB1",
+      "DRIVE",
+      "STARE",
+      "HRF"
+    ],
+    "batch": 4,
+    "crop": 288,
+    "optimizer": "AdamW",
+    "lr": 0.001,
+    "weight_decay": 0.05,
+    "warmup": 20,
+    "max_epochs": 20000,
+    "rcc_coefficient": 0.5,
+    "criterion": "first maximum of mean per-image F1 on validation squares",
+    "report_region": "validation rectangles without added padding",
+    "summary": "mean and sample standard deviation across the three fitted models",
+    "metadata": "FullSeedRuns/records/DATASET/SEED/config.json"
+  }
+}
